@@ -13,22 +13,20 @@ in {
     config = lib.mkOption {
       type = lib.types.str;
       default = "desktop";
-      description = ''
-        Name of the Hyprland configuration to use from the configs directory.
-      '';
+      description = "Selected Hyprland configuration.";
     };
 
     configDir = lib.mkOption {
       type = lib.types.str;
       default = "${config.home.homeDirectory}/nixland/configs";
-      description = ''
-        Directory containing the individual Hyprland configurations.
-      '';
+      description = "Directory containing Nixland configurations.";
     };
   };
 
   config = lib.mkIf cfg.enable {
-    xdg.configFile."hypr".source =
-      config.lib.file.mkOutOfStoreSymlink configPath;
+    xdg.configFile."hypr" = {
+      source = config.lib.file.mkOutOfStoreSymlink configPath;
+      recursive = false;
+    };
   };
 }
