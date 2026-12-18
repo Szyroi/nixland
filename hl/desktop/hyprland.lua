@@ -9,6 +9,8 @@
 -- Create your files separately and then require them like this:
 -- require("myColors")
 
+local vars = require("vars")
+
 ------------------
 ---- MONITORS ----
 ------------------
@@ -19,6 +21,8 @@ hl.monitor({
 	mode = "3840x2160@144",
 	position = "auto-right",
 	scale = "1.5",
+	bitdepth = 10,
+	cm = "srgb",
 })
 
 hl.monitor({
@@ -26,17 +30,13 @@ hl.monitor({
 	mode = "1920x1080@144",
 	position = "auto-left",
 	scale = "1",
+	bitdepth = 10,
+	cm = "srgb",
 })
 
 ---------------------
 ---- MY PROGRAMS ----
 ---------------------
-
--- Set programs that you use
-local terminal = "kitty"
-local fileManager = "thunar"
-local menu = "wofi --show drun"
-local browser = "zen-beta"
 
 -------------------
 ---- AUTOSTART ----
@@ -48,9 +48,11 @@ local browser = "zen-beta"
 -- Or execute your favorite apps at launch like this:
 --
 hl.on("hyprland.start", function()
-	hl.exec_cmd(browser)
+	hl.exec_cmd(vars.browser)
 	hl.exec_cmd("vesktop")
 	hl.exec_cmd("fcitx5 -d")
+	hl.exec_cmd("sleep 2 && keepassxc")
+	hl.exec_cmd("nm-applet --indicator")
 end)
 
 -----------------------
@@ -64,7 +66,7 @@ hl.config({
 		gaps_out = 10,
 		border_size = 1,
 		col = {
-			active_border = { colors = { "#6b03fc" } },
+			active_border = { colors = { "#6b03fc", "rgba(196, 39, 245, 0.8)" } },
 			inactive_border = "#59595a",
 		},
 
@@ -79,8 +81,12 @@ hl.config({
 		force_zero_scaling = true,
 	},
 
+	opengl = {
+		nvidia_anti_flicker = true,
+	},
+
 	decoration = {
-		rounding = 10,
+		rounding = 0,
 		rounding_power = 2,
 
 		-- Change transparency of focused and unfocused windows
@@ -190,16 +196,21 @@ hl.config({
 
 local mainMod = "SUPER"
 
-hl.bind(mainMod .. " + T", hl.dsp.exec_cmd(terminal))
+hl.bind(mainMod .. " + T", hl.dsp.exec_cmd(vars.terminal))
 hl.bind(mainMod .. " + Q", hl.dsp.window.close())
 hl.bind(
 	mainMod .. " + M",
 	hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'")
 )
-hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
+hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("loginctl lock-session"))
+hl.bind(mainMod .. " + SHIFT + N", hl.dsp.exec_cmd("swaync-client -t -sw"))
+hl.bind(mainMod .. " + G", hl.dsp.exec_cmd('grim -g "$(slurp)" - | swappy -f -'))
+hl.bind(mainMod .. " + K", hl.dsp.workspace.toggle_special("keepassxc"))
+hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(vars.fileManager))
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
-hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd(menu))
+hl.bind(mainMod .. " + SPACE", hl.dsp.exec_cmd(vars.menu))
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
+hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen())
 hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit")) -- dwindle only
 
 -- Move focus with mainMod + arrow keys
@@ -298,4 +309,37 @@ hl.window_rule({
 
 	move = "20 monitor_h-120",
 	float = true,
+})
+
+hl.window_rule({
+	name = "keepassxc-main",
+	match = {
+		class = "org.keepassxc.KeePassXC",
+	},
+	workspace = "special:keepassxc silent",
+})
+
+hl.window_rule({
+	name = "keepassxc-popups",
+	match = {
+		class = "org.keepassxc.KeePassXC",
+		title = "^((?!Passwords - KeePassXC).)*$",
+	},
+	float = true,
+	center = true,
+})
+
+hl.window_rule({
+	name = "discord-workspace",
+	match = { class = "vesktop" },
+	workspace = "2",
+})
+
+hl.window_rule({
+	name = "float-dialogs",
+	match = {
+		modal = true,
+	},
+	float = true,
+	center = true,
 })
